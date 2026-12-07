@@ -954,8 +954,94 @@ objection, and a set whose javadoc becomes false is worse than a set that costs 
 instrument reads a field *in order to report what it is* — a measurement of a mechanic rather than a
 mechanic. `net.namesake.sim` can be listed by package; `DialogueStats` cannot, because it shares
 `net.namesake.social` with `Standing`, `Trading`, `GiftPolicy` and `Residency`, which are the real
-consumers — so it needs a suffix. **Not done here:** that test is a load-bearing wall and this is the
-third thing on the owner's desk.
+consumers — so it needs a suffix.
+
+**Closed on 2026-11-02, and the hole was demonstrated before it was fixed rather than argued.**
+`Bond.fear`'s entry was changed to name `DialogueStats.observedMaximum` as its consumer and the suite
+run: **527 tests, 0 failures.** The longest-running exemption in the file — owed since session 05,
+reaffirmed the day before — was discharged by a method that computes a maximum for a debug report,
+and nothing in the mod went red. That is the measurement the fix is against; the same fake payment
+against the fixed test fails with *"that is the instrument rather than the mechanic."*
+
+What landed:
+
+- **`MEASUREMENT_PACKAGES` is `sim · profile`.** `net.namesake.profile` was not in the hunt's
+  original finding and is the same hole by a third door — `SyntheticPersonas` reads three persisted
+  accessors — `trait`, `settlementId` and `householdId` — to build populations for a benchmark. The
+  package is listed whole, and the javadoc records the distinction that makes that safe: `Meters.now()`
+  is called from inside `DeedBus.emit` at `DeedBus:136`, on the live tick path, and **being called by
+  a mechanic is not being one.**
+- **`MEASUREMENT_SUFFIXES` for the instrument that shares a package with what it measures.** A class
+  literal would have done for `DialogueStats`; a suffix is used for the reason `ModClasses` exists —
+  the class somebody adds tomorrow is `GrievanceStats` at 17. Checked for reach: across **105 main
+  classes the nine suffixes match exactly the seven instruments** and nothing else, and no display
+  class escapes the existing sets either.
+- **A fourth refusal, found while closing the third: a consumer has to ship.** `Entry.consumerClass`
+  is a class literal in a test file and `MethodBody` loads a class off the classpath, so nothing
+  stopped an exemption naming a test. **The reachable example is in the ledger test's own package:**
+  JUnit classes are package-private, so the nameable ones are the four in `net.namesake.npc`, and
+  `NpcRegistryTest.roundTripPreservesEveryField` reads `trait`, `settlementId` and `birthTick`
+  directly at `NpcRegistryTest:68-71`. Pointed at it, **`Persona.birthTick`'s entry passed the
+  bytecode check exactly as `PersonaService.reapStrayMint` does** — measured, not argued, and then
+  reverted. It is **not** a measurement objection and is not filed as one: an instrument at least
+  runs in the game. The consumer must now be in `ModClasses.all()`, so both halves of the file's
+  argument read from one scan — the fields that need a consumer, and the classes allowed to be one.
+- **The three refusals that already existed moved into one `whyNotAConsumer`**, message text
+  unchanged, so the new test can point it at a class that must be refused and watch it refuse.
+- **A guard-the-guard test**, after `theExpiryComparisonWorks`'s precedent and for a sharper reason:
+  a disqualifying set is only ever exercised by the entries in the ledger, and every entry passes, so
+  an emptied set would leave every test green. It asserts both halves — the bytecode check says *yes,
+  this reads the field*, the refusal says *no, that is not a consumer* — and asserts that `Deeds`,
+  which five entries name, is **not** refused, because a `whyNotAConsumer` that refused everything
+  would pass every other assertion in it.
+
+**And the audit of the close found two more doors, both measured open and both shut here.**
+
+- **A suffix matched the whole name, so the instrument walked through one level down.**
+  `DialogueStats.Standing.perContactDay` reads `bond.warmth()` at `DialogueStats:110`, and its
+  binary name is `net.namesake.social.DialogueStats$Standing` — which ends in *Standing*. It would
+  have paid `Bond.warmth`'s entry with the new set in place. Suffixes are now matched against every
+  `$`-separated segment; **`DISPLAY_SUFFIXES` had the same gap since session 01** and is closed by
+  the same walk, at no cost, because nothing in the ledger names a nested class today.
+- **A fifth refusal, and the first about the method rather than the class.** `Bond.fear`'s entry was
+  pointed at **`Bond.toString`** and all 528 tests passed. `Bond.toString` is hand-written and
+  compiles to `getfield fear:B` and `getfield debt:S` at `Bond:286`, and `MethodBody`'s recorder
+  files a bare field read under the same `owner#name` key as a call — deliberately, because
+  `mentions` needs the wider reading to prove a class *absent* from a path. So **a record's own
+  display string reads, to the instrument, exactly like a mechanic branching on the field**, and it
+  would have discharged both of the file's two live exemptions at once. `toString`, `equals` and
+  `hashCode` are now refused by name.
+
+**528 tests, 46 classes, 0 failures, 0 skipped.** `fear`'s entry is unchanged and still an exemption:
+nothing here pays it, and the point of the close is that session 16 can no longer pay it with a
+report, a nested record, or a debug string.
+
+**What the audit found and this close deliberately does not fix — and it is the more interesting
+half.** Refusing three method names closes the route that was walked; it does not close its shape.
+The same conflation of a field read with a call means **a read inside `if (Profiling.ENABLED)` is a
+consumer by the letter while never executing in a shipped game** — there are thirty-odd such
+branches in `Steering` alone — and so is a **private method nothing ever calls**, and so is a
+**serializer**: `Memories.save` at `Memories:501-521` reads nine ledgered accessors in twenty lines
+(`actor`, `confidence`, `deed`, `gameDay`, `repeats`, `settlementId`, `severity`, `subject`,
+`typeId`) and no package or class rule can reach it, because `Memories.evictionWeight` in the same
+class is a genuine consumer that five entries rest on. None is an `if` statement a villager obeys.
+Fixing
+the shape means changing `MethodBody.invokes` to separate a call from a `getfield`, and
+`VerbGateTest` depends on that same instrument for hard rule 6, so **it is a ruling rather than a
+cleanup and it is the owner's.** Two smaller ones in the same family. **Four displays live in
+mechanic packages** and are refused by prose alone — `Names.of` at `Names:49`, `Appearances.tell` at
+`Appearances:36`, and `Steering.explainErrand`/`explainStandoff` at `Steering:1180` and `:1232` — so
+**the one precedent this file cites most, session 03's refusal to let the syllable grammar pay
+`cultureId`, is enforced by a comment rather than by the build.** And it is not a one-line fix:
+`net.namesake.culture` holds the display (`Names`, `NameGrammar`) *and* the trait data a mechanic
+reads (`Culture.traitBase`, which `TraitRoll.settlementMean` takes), so listing the package would
+make `DISPLAY_PACKAGES`'s own javadoc false — **which is session 15's objection arriving a third
+time**, and so needs a class or suffix rule ruled rather than assumed. And visibility is not checked
+either, which the ledger demonstrates on itself —
+`PersonaService.reapStrayMint`, the consumer that pays `Persona.birthTick`, is `private static` and
+legitimately so, which is precisely why a private helper that **nothing ever calls** would pass as
+well. None of these is new breakage: all were true before 2026-11-02 and none of them was written
+down.
 
 **What this does not settle, and it is now session 17–20's rather than nobody's.** *Guards multiply*
 still has no mechanism, and it is the third of force-resolution's three effects. Reading `fear` back

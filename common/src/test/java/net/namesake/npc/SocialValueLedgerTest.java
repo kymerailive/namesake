@@ -3,6 +3,8 @@ package net.namesake.npc;
 import com.mojang.serialization.Codec;
 import net.namesake.settlement.Settlement;
 import net.namesake.settlement.Settlements;
+import net.namesake.sim.Reports;
+import net.namesake.sim.Simulation;
 import net.namesake.social.Bond;
 import net.namesake.social.Deed;
 import net.namesake.social.DeedBus;
@@ -27,6 +29,8 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -594,6 +598,198 @@ class SocialValueLedgerTest {
     private static final List<String> DISPLAY_SUFFIXES =
             List.of("Renderer", "Screen", "Hud", "Widget", "Commands", "Harness");
 
+    /**
+     * <b>And a consumer in one of these is not a consumer for a third reason: it measures the
+     * mechanic instead of being it.</b>
+     *
+     * <p>Unlike the two sets above, this one was not added before the code it refuses was written.
+     * It was added after, and <b>the hole was open and the build was green.</b> On 2026-11-02
+     * {@code Bond.fear}'s entry was changed to name {@code DialogueStats.observedMaximum} as its
+     * consumer, and all 527 tests passed. The longest-running exemption in this file — owed since
+     * session 05, reaffirmed the day before — was discharged by a method that computes a maximum
+     * for a debug report.
+     *
+     * <p>Every check in {@link #namedConsumersAreReal()} was satisfied honestly.
+     * {@code DialogueStats} lives in {@code net.namesake.social} beside {@code Standing} and
+     * {@code GiftPolicy}, so no package refused it; its name ends in nothing {@code DISPLAY_SUFFIXES}
+     * knows; and the bytecode check passed <i>because it was true</i> — {@code observedMaximum}
+     * really does read {@code Bond.axis}, inside a lambda that {@link MethodBody} deliberately folds
+     * in so that a {@code map} cannot hide a consumer. The instrument is not lying about reading the
+     * field. That is the whole problem.
+     *
+     * <p><b>So this is a third reason, and folding these names into either set above would make that
+     * set's own javadoc false</b> — the test session 15 applied to {@code OPERAND_PACKAGES}, applied
+     * again. A display package terminates a value in something that shows it to a person. An operand
+     * package supplies the constant on the right of the comparison rather than the subject of it. A
+     * measurement does neither: it <i>is</i> the subject, it reads the field, it shows nobody
+     * anything — and nothing in the world changes because it ran. No villager behaves differently,
+     * no player sees a different outcome. Rule 5 asks which {@code if} statement a field feeds, and
+     * an instrument's answer is an {@code if} that decides what to print in a report nobody has to
+     * obey.
+     *
+     * <p>Naming one would make the ledger measure itself, and the direction of that is worth saying
+     * out loud. {@code DialogueStats} exists to tell us whether a mechanic works. If it can also
+     * <i>be</i> the mechanic, then session 07's instrument discharges every exemption session 16
+     * owes, and the number it reported the day before this set existed — fear reaches 24 where
+     * respect reached 4 — becomes the proof that fear has a consumer, by being the consumer.
+     * {@link #measurementDataIsNotPersisted()} has guarded one direction of this since session 07:
+     * the instrument must not become state. This guards the other: the instrument must not become
+     * the mechanic.
+     *
+     * <p>{@code net.namesake.sim} is session 07's headless harness entire — {@code Simulation},
+     * {@code Reports}, {@code PlayerModel} — and {@code Reports} alone reads nine persisted
+     * accessors, more than any single mechanic in the ledger above. {@code net.namesake.profile} is
+     * session 13's, and it makes the distinction sharpest: {@code Meters.now()} is called from
+     * inside {@code DeedBus.emit} at {@code DeedBus:136}, on the live tick path, and <b>being called
+     * by a mechanic is not being one.</b> Nothing in that package reads a persisted social field
+     * except {@code SyntheticPersonas}, which reads three of them — {@code trait},
+     * {@code settlementId} and {@code householdId} — to build populations for a benchmark.
+     *
+     * @see #theMeasurementInstrumentCannotPayAnExemption()
+     */
+    private static final Set<String> MEASUREMENT_PACKAGES =
+            Set.of("net.namesake.sim", "net.namesake.profile");
+
+    /**
+     * The same refusal by name, for an instrument that shares a package with the mechanics it
+     * measures.
+     *
+     * <p>{@code DialogueStats} cannot be refused by package, and that is not an accident of layout:
+     * {@code net.namesake.social} holds {@code Standing}, {@code Trading}, {@code GiftPolicy} and
+     * {@code Residency}, four of the genuine consumers this ledger rests on. Refusing the package
+     * would refuse them.
+     *
+     * <p>A class literal would have done for today. A suffix is chosen instead for the reason
+     * {@code ModClasses} exists at all — a hand-written list proves nothing about the class somebody
+     * adds tomorrow, and the class somebody adds tomorrow is {@code GrievanceStats}, when session 17
+     * wants to know whether the ladder's rungs are reachable.
+     */
+    private static final List<String> MEASUREMENT_SUFFIXES =
+            List.of("Stats", "Report", "Reports", "Histogram", "Meter", "Meters", "Sweep",
+                    "Profiling", "Benchmark");
+
+    /**
+     * <b>A fifth refusal, and the first that is about the method rather than the class.</b>
+     *
+     * <p>Found by the same audit, and it was green: {@code Bond.fear}'s entry was pointed at
+     * {@code Bond.toString} and all 528 tests passed. The reason is a defect in what
+     * {@link MethodBody#invokes} means rather than in any set above it. {@code Bond.toString} is
+     * hand-written and compiles to {@code getfield fear:B} and {@code getfield debt:S}
+     * ({@code Bond:286}), and {@code MethodBody}'s recorder files a bare field read under the same
+     * {@code owner#name} key as a call — deliberately, because {@link MethodBody#mentions} needs the
+     * wider reading to prove a class <i>absent</i> from a code path. So a record's own display
+     * string reads, to the instrument, exactly like a mechanic branching on the field.
+     *
+     * <p>Refusing the three derived methods by name costs three lines and closes the route the audit
+     * actually walked. <b>It does not close the shape.</b> The same conflation means a read inside
+     * {@code if (Profiling.ENABLED)} passes while never executing in a shipped game, a private
+     * method nothing ever calls passes, and a serializer that writes every field to disk passes —
+     * each of which is a consumer by the letter and none of which is an {@code if} statement a
+     * villager obeys. Those need {@code MethodBody} itself changed, which {@code VerbGateTest}
+     * also depends on for hard rule 6, so they are the owner's ruling rather than this close's.
+     * Recorded in {@code WORKPLAN.md}'s session 16 block.
+     */
+    private static final List<String> DERIVED_METHODS = List.of("toString", "equals", "hashCode");
+
+    /** Every class the mod compiles, read once. Populated lazily; see {@link #shipsInTheMod}. */
+    private static Set<Class<?>> shipped;
+
+    /**
+     * <b>A fourth refusal, found while closing the third, and separate for the same reason the third
+     * is separate from the second.</b>
+     *
+     * <p>{@code Entry.consumerClass} is a class literal in a test file, so nothing stopped an
+     * exemption naming a class on the <i>test</i> classpath. {@link MethodBody} would have loaded it
+     * happily — it reads a class file off the classpath, and a test's class file is on it.
+     *
+     * <p><b>And the reachable example is in this file's own package.</b> JUnit classes are
+     * package-private, so the ones nameable from here are the four in {@code net.namesake.npc} — and
+     * {@code NpcRegistryTest.roundTripPreservesEveryField} reads {@code trait},
+     * {@code settlementId} and {@code birthTick} directly, at {@code NpcRegistryTest:68-71}. Pointed
+     * at it, {@code Persona.birthTick}'s entry satisfied the bytecode check exactly as
+     * {@code PersonaService.reapStrayMint} does. Nothing above refused it: the package is this one,
+     * and the name ends in nothing either suffix list knows.
+     *
+     * <p>That is not a measurement objection, although it was found in the same hour. An instrument
+     * at least runs in the game. <b>A consumer has to ship:</b> an {@code if} statement that only
+     * ever executes under JUnit changes nothing for anybody who plays this, and a ledger that
+     * accepts one is recording that a test exists, which was never in doubt.
+     *
+     * <p>So the consumer must be in the mod's compiled output, which is the set {@code ModClasses}
+     * already walks for {@link #everyPersistedRecordIsLedgered()}. Both halves of this file's
+     * argument now read from the same scan: the fields that need a consumer, and the classes allowed
+     * to be one.
+     */
+    private static boolean shipsInTheMod(Class<?> candidate) {
+        if (shipped == null) {
+            shipped = new LinkedHashSet<>(ModClasses.all());
+        }
+        return shipped.contains(candidate);
+    }
+
+    /**
+     * <b>A suffix is matched against every level of a nested name, not just the last one.</b>
+     *
+     * <p>Found by the audit that closed the measurement hole, and it was a hole in the fix as well
+     * as in the two sets that predate it. A nested type's binary name is
+     * {@code net.namesake.social.DialogueStats$Standing}, which ends in <i>Standing</i> — so a
+     * suffix check on the whole name lets the instrument through one level down, and
+     * {@code DialogueStats.Standing.perContactDay} reads {@code bond.warmth()} at
+     * {@code DialogueStats:110}. It would have paid {@code Bond.warmth}'s entry with the set in
+     * place. {@code DISPLAY_SUFFIXES} had the same gap since session 01 and is closed by the same
+     * walk; nothing in the ledger names a nested class today, so this costs nothing and pre-empts
+     * the obvious way round.
+     */
+    private static boolean anySegmentEndsWith(String binaryName, List<String> suffixes) {
+        for (String segment : binaryName.split("\\$")) {
+            if (suffixes.stream().anyMatch(segment::endsWith)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Why {@code consumer} cannot pay an exemption, or {@code null} if nothing here refuses it.
+     *
+     * <p>Extracted from {@link #namedConsumersAreReal()} so that
+     * {@link #theMeasurementInstrumentCannotPayAnExemption()} can point it at a class that must be
+     * refused and watch it refuse. A disqualifying set that is never exercised against something it
+     * is supposed to catch is a set that can quietly stop catching things — which is one way of
+     * describing the two days this file spent green with a hole in it.
+     */
+    private static String whyNotAConsumer(Class<?> consumer) {
+        String name = consumer.getName();
+        String pkg = consumer.getPackageName();
+
+        if (DISPLAY_PACKAGES.contains(pkg)) {
+            return "that package exists to show things to a person. A display is not a consumer. "
+                    + "DESIGN.md §1.";
+        }
+        if (anySegmentEndsWith(name, DISPLAY_SUFFIXES)) {
+            return "that is a display class by its own name. DESIGN.md §1.";
+        }
+        if (OPERAND_PACKAGES.contains(pkg)) {
+            return "that package supplies the OPERAND of a comparison rather than being its "
+                    + "subject. Rule 5 asks which `if` statement reads the field; a config value is "
+                    + "the constant on the right of one. Name the method holding the `if` instead. "
+                    + "See OPERAND_PACKAGES.";
+        }
+        if (MEASUREMENT_PACKAGES.contains(pkg) || anySegmentEndsWith(name, MEASUREMENT_SUFFIXES)) {
+            return "that is the instrument rather than the mechanic. It reads the field and changes "
+                    + "nothing: no villager behaves differently because it ran, and no player sees "
+                    + "a different outcome. Naming it makes the ledger measure itself — the "
+                    + "instrument built to tell us whether a mechanic works would become the "
+                    + "mechanic. See MEASUREMENT_PACKAGES.";
+        }
+        if (!shipsInTheMod(consumer)) {
+            return "that class is not in the mod's compiled output, so it is test or build-time "
+                    + "code. A consumer has to ship: an `if` statement that only ever runs under "
+                    + "JUnit changes nothing for anybody who plays this. See shipsInTheMod.";
+        }
+        return null;
+    }
+
     // --- the tests ---------------------------------------------------------------------------------
 
     /**
@@ -687,19 +883,17 @@ class SocialValueLedgerTest {
             checked++;
 
             String consumerName = entry.consumerClass().getName();
-            assertFalse(DISPLAY_PACKAGES.contains(entry.consumerClass().getPackageName()),
-                    () -> entry.describe() + " names " + consumerName + " as its consumer, but "
-                            + "that package exists to show things to a person. A display is not a "
-                            + "consumer. DESIGN.md §1.");
-            assertFalse(DISPLAY_SUFFIXES.stream().anyMatch(consumerName::endsWith),
-                    () -> entry.describe() + " names " + consumerName + ", which is a display "
-                            + "class by its own name. DESIGN.md §1.");
-            assertFalse(OPERAND_PACKAGES.contains(entry.consumerClass().getPackageName()),
-                    () -> entry.describe() + " names " + consumerName + " as its consumer, but that "
-                            + "package supplies the OPERAND of a comparison rather than being its "
-                            + "subject. Rule 5 asks which `if` statement reads the field; a config "
-                            + "value is the constant on the right of one. Name the method holding "
-                            + "the `if` instead. See OPERAND_PACKAGES.");
+            String refusal = whyNotAConsumer(entry.consumerClass());
+            assertNull(refusal, () -> entry.describe() + " names " + consumerName + " as its "
+                    + "consumer, but " + refusal);
+
+            assertFalse(DERIVED_METHODS.contains(entry.consumerMethod()),
+                    () -> entry.describe() + " names " + consumerName + "."
+                            + entry.consumerMethod() + ", which is a derived method rather than a "
+                            + "mechanic: it reads every field in order to represent the record, not "
+                            + "to decide anything. The bytecode check cannot tell the difference "
+                            + "because a bare field read and a call share one key. See "
+                            + "DERIVED_METHODS.");
 
             // MethodBody throws if the method has been renamed away, which is the point: a ledger
             // that drifts from the code is worse than no ledger.
@@ -710,6 +904,59 @@ class SocialValueLedgerTest {
                             + "consumer that does not read the field is not a consumer.");
         }
         assertTrue(checked > 0, "no consumer was checked, so this test proves nothing");
+    }
+
+    /**
+     * <b>Guards the third and fourth refusals by naming the thing that nearly paid an exemption.</b>
+     *
+     * <p>Modelled on {@link #theExpiryComparisonWorks()}, for a sharper reason than that one had. A
+     * disqualifying set is only ever exercised by the entries that happen to be in the ledger, and
+     * every entry in the ledger passes. So if {@code MEASUREMENT_PACKAGES} were emptied tomorrow, or
+     * {@code DialogueStats} renamed to something the suffix list does not catch, every other test in
+     * this file would stay green and the set would be decoration. This is the test that notices.
+     *
+     * <p>It asserts both halves of the hole, which is the part worth keeping: the bytecode check
+     * says <i>yes, this reads the field</i>, and the refusal says <i>no, that is not a consumer</i>.
+     * The first assertion is not scaffolding for the second — it is the record of why the second had
+     * to exist.
+     */
+    @Test
+    @DisplayName("the instrument reads a bond axis and still cannot pay an exemption")
+    void theMeasurementInstrumentCannotPayAnExemption() {
+        MethodBody body = MethodBody.of(DialogueStats.class, "observedMaximum");
+        assertTrue(body.invokesAny(Bond.class, List.of("fear", "axis")),
+                "DialogueStats.observedMaximum no longer reads a bond axis, so this test has "
+                        + "stopped demonstrating anything. It is here because it did: on 2026-11-02 "
+                        + "Bond.fear was made to name it as a consumer and all 527 tests passed. If "
+                        + "the instrument has genuinely stopped reading bonds, point this at "
+                        + "whatever it reads now rather than deleting it.");
+
+        // DialogueStats.Standing is the nested case, and it is not decoration: perContactDay reads
+        // bond.warmth() at DialogueStats:110, so with a whole-name suffix check it would have paid
+        // Bond.warmth's entry while DialogueStats itself was refused. See anySegmentEndsWith.
+        for (Class<?> instrument : List.of(DialogueStats.class, DialogueStats.Standing.class,
+                Reports.class, Simulation.class)) {
+            assertNotNull(whyNotAConsumer(instrument),
+                    () -> instrument.getName() + " is a measurement instrument and must be refused "
+                            + "as a consumer. Nothing else in this file would notice: every entry "
+                            + "in the ledger names a mechanic, so the sets are otherwise exercised "
+                            + "only by the classes they are supposed to let through.");
+        }
+
+        assertNotNull(whyNotAConsumer(SocialValueLedgerTest.class),
+                "a class that exists only on the test classpath must be refused as a consumer. "
+                        + "MethodBody would load one happily, so nothing but this stops an "
+                        + "exemption being discharged by an `if` statement that runs only under "
+                        + "JUnit.");
+
+        // And the refusals must not refuse everything, which is how a guard like this goes quietly
+        // tautological: a whyNotAConsumer that returned a reason for every class would pass every
+        // assertion above and turn the whole ledger red, which nobody would mistake for correct —
+        // but one that refused a little too much would not be noticed at all.
+        assertNull(whyNotAConsumer(Deeds.class),
+                "Deeds is a real mechanic and five entries in the ledger name Deeds.deltaFor. If it "
+                        + "is being refused, the refusals have become a blanket and the assertions "
+                        + "above prove nothing.");
     }
 
     /**
