@@ -1,7 +1,7 @@
 # DESIGN — Namesake
 
 What we are building and why. `WORKPLAN.md` owns *what happens next*; this owns *what it is*.
-89 decisions ruled, 0 open.
+94 decisions ruled, 0 open.
 
 **That number is counted rather than maintained, from session 15 on**, and the reason is that three
 documents held three different ones: this file said 85, `CLAUDE.md` said 41 and `README.md` said 45.
@@ -31,10 +31,16 @@ Enforce with a failing test, not intention.
 
 ## 2. Locked decisions
 
+### Scope
+| | |
+|---|---|
+| Depth over breadth | **Depth on the thesis, not parity with MCA. Ruled 2026-11-23, by the owner, and it governs every row below it.** The comparison, measured the same day: MCA Reborn is 505 Java files, 50,468 lines and **6,257 translation keys**; this mod is 117 files, 29,087 lines and **160 authored lines of dialogue**. Reaching that surface would cost the one thing §1 exists to protect, because every feature added is a feature that must name its own `if` statement, and MCA's breadth is precisely what buried its genes in a renderer. So **breadth is not a goal and parity is not a measure.** The measure is whether a deed witnessed in one settlement changes what a stranger in another says, and how far down that goes. A feature earns its place by making that chain deeper or more legible — never by appearing on a comparison table against the mod this one is a successor to. Marriage, children and professions face that test like anything else; the *Relationship choice* row rules their semantics without scheduling them, and the scheduling is parked in `WORKPLAN.md` where an open question belongs. |
+
 ### Platform
 | | |
 |---|---|
 | Target | Minecraft 1.21.1, Java 21 |
+| Version strategy | **Stay on 1.21.1 until Create moves. Create is the pacing mod.** Ruled 2026-11-23. Official Create targets 1.21.1 and nothing newer: the team skipped 1.21.2 through 1.21.11, the current build is 6.0.10 from April 2026, and the only 26.x Create is an unofficial adaptation that needs the 1.21.1 jar as its asset source. AE2 and Mekanism addons were still shipping 1.21.1 builds in November 2026. The *Modpack data* row below names Create outright, so porting now would trade a working integration surface for an adaptation and add a Java 21 → 25 jump for nothing. **And the second half of the ruling is that the port must stay cheap:** measured 2026-11-23, the vanilla APIs that churn between versions appear in 2 files (`Brain`), 1 (`ai.behavior`), 1 (`SavedData`), 3 (registries), 2 (renderers) and 4 (POI) — and `DataComponents`, item components and worldgen appear in **none**, because this mod registers no items and no blocks. The simulation layer is vanilla-free by construction: `dialogue` is 6 files of 6, `config` 1 of 1. That is a property to hold deliberately, not an accident to discover later — it is what makes the eventual port days rather than a rewrite. |
 | Loaders | Fabric + NeoForge, hand-rolled multiloader (`common`/`fabric`/`neoforge`) |
 | Architecture | **Attach a Persona to the vanilla `Villager`.** Never replace the entity. |
 | Mod id / package | `namesake` / `net.namesake` |
@@ -105,6 +111,8 @@ Enforce with a failing test, not intention.
 | Content gating | All on, with a documented "gentle" preset |
 | History | **An account of an event is a record of its own and may be wrong; the event itself is kept separately and never rewritten.** Gossip is unchanged — it distorts and never invents (the *Gossip* row). A correction needs evidence and credibility; being a player is not proof. Ruled 2026-10-22. |
 | Relationship choice | **Exclusivity, romance and parenthood are each a per-person preference; none is required for a meaningful life or a successful settlement.** Scarcity, jealousy and affairs apply only where the people involved hold an exclusive preference. Participation is voluntary: no command or title overrides consent. No romantic bond forms where either person is below the adult stage. Ruled 2026-10-22. |
+| Settlement hardness | **Derived from the fear already on that settlement's bonds, never stored.** Ruled 2026-11-26, and it closes §6's last unpaid effect: *guards multiply* is the night watch's `boldness ≥ 20` threshold lowered in proportion to how much fear the residents are carrying. A stored `Settlement.hardness` was offered on 2026-11-01 and refused, and the reason is recorded rather than lost: the only shipped precedent for a `Settlement` field's non-display consumer is `TraitRoll.settlementMean`, and `TraitRoll.roll` runs **once per persona at creation** — so a stored value would change the village's next generation rather than the villagers standing in front of you, and a player who forced a resolution would see nothing that evening. Deriving it instead makes the watch change **the same night**, costs no field, no schema bump and no datafixer, and is the fourth time this document has ruled derived-over-stored (settlement name, trade price, familiarity). **It is also the `if` statement that pays `Bond.fear`'s exemption** — the longest-running one in the ledger, owed since session 05. |
+| Character drift | **A villager's traits move with what happens to them, slowly, within a clamp.** Ruled 2026-11-26. Scheduled as three words in `WORKPLAN.md` since the plan was written and defined nowhere until now; this is the ruling that makes it buildable. The deepest reading of the thesis: the village does not merely remember you, it is **changed** by you — a villager wronged repeatedly grows colder, one defended repeatedly grows bolder. Three constraints, each of which exists because it is the way this goes wrong: the rate is slow enough to be felt across a hundred in-game days rather than noticed across ten, so it reads as a person changing and not a slider moving; it is clamped so no history can drive a trait past what `TraitRoll` could have produced at creation, because a village of extremes is a village with no normal people left in it; and the shift is driven by **deeds already in the ring**, so it needs no new event source. It costs a schema bump and a datafixer, and it makes `Personality`'s weight table a reader of changing state rather than a constant — which is a real cost, accepted deliberately, and the one place in this document where a field is allowed to be rewritten by play. |
 
 ### Life and death
 | | |
@@ -112,6 +120,7 @@ Enforce with a failing test, not intention.
 | Generation length | ~40–60 hours of play |
 | Funerals | Real gatherings residents path to and attend |
 | Bonds on death | **A dead persona is tombstoned, not deleted: its bonds and memory ring are kept within the ceiling the *Deed storage* row holds.** Survivors still take a ~10-day grief modifier and a chronicle row is written. Nothing is revived by this row; it means resurrection, if built, has a person to return. Ruled 2026-10-22. |
+| The chronicle | **A bounded per-settlement ring of events that outlived the people in them, designed at sessions 21–23 and sharing the tombstone's schema bump rather than taking one of its own.** Ruled 2026-11-26. Two rows already wrote to it before it existed — *Bonds on death* above, and §6's stage 5 — which made it the one thing in this document that was depended upon and never specified. Shaped like the memory rings for the reason they are shaped that way: a log that only grows is a save file that only grows, and the ceiling has to be a number somebody measured rather than chose, so **the capacity is measured at that session against a real run and not picked here.** It lands with mortality because that is where it is first genuinely needed; the alternative, pulling it into 17–20 so stage 5 is legible the moment it is reachable, was considered and refused for a reason this project has been bitten by — it would mean designing what mortality needs to write before mortality is designed, or two schema bumps inside four sessions. It is distinct from the *History* row above, which rules that an **account** may be wrong: the chronicle holds what happened, accounts of it are a separate record, and that separation is the whole of the *History* ruling. |
 | Inheritance | Kin first, then highest trust. **Debts die with the NPC** in v1. |
 | Settlement death | Becomes a discoverable ruin. Neighbours hear about it. |
 | Migration | Driven by unrest and prosperity, along known road edges |
@@ -343,10 +352,12 @@ capped at `2 + population/10`.
 **This line said *deference up* until 2026-11-01 and there is no deference axis** — see §2's *Why
 not deference*. Force-resolution reads `fear`, which §3 has always said is the field that makes it
 representable, so what hardens a settlement is the fear the forcing left behind rather than a second
-quantity beside it. **Of the two remaining effects only *trust down* has a mechanism**: *guards
-multiply* would be the night watch's `boldness ≥ 20` threshold lowered by how hard the village has
-become, and there is no such settlement property. That is sessions 17–20's, and it is the reader
-that pays fear's exemption.
+quantity beside it. **Both remaining effects now have a mechanism, ruled 2026-11-26:** *trust down*
+always did, and *guards multiply* is the night watch's `boldness ≥ 20` threshold lowered in
+proportion to a settlement hardness **derived from the fear already on its bonds** — see §2's
+*Settlement hardness*, which records why a stored field was refused. **That derivation is the reader
+that pays `Bond.fear`'s exemption**, the longest-running one in the ledger, and it is built at
+sessions 17–20.
 
 No dominant strategy, and with a daily attention budget every side you take is legible to the person
 you didn't. **You cannot be everyone's friend** — which is precisely what Stardew structurally forbids.
